@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebVuln Scanner · Scan Comparison</title>
+  <style>
+    body { max-width: 68rem; margin: 1.5rem auto; padding: 0 1rem; font: 15px/1.45 "Source Sans 3", Arial, sans-serif; color: #222; }
+    h1 { color: #551a8b; font-family: "PT Serif", Georgia, serif; }
+    h2 { background: #eee; border-block: 1px solid #ccc; padding: .35rem .5rem; font-size: 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; vertical-align: top; padding: .4rem .5rem; border-bottom: 1px solid #ddd; }
+    thead th { background: #f5f5f5; }
+    td, dd, p { overflow-wrap: anywhere; }
+    dd { margin: 0 0 .4rem; }
+    dt { font-weight: bold; }
+    .table-wrap { overflow-x: auto; }
+    article { border-bottom: 1px solid #ccc; padding-bottom: .6rem; }
+    article h3 { margin: .8rem 0 .4rem; font-size: 1rem; }
+    article dl { margin: .4rem 0; }
+    @media print {
+      body { color: #000; max-width: none; margin: 0; padding: 0; }
+      h1, h2, h3 { break-after: avoid; }
+      article { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>WebVuln Scanner · Scan Comparison</h1>
+    <p><strong>Target</strong> {{.Target}}</p>
+    <h2>Scans</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Setting</th><th scope="col">Earlier scan</th><th scope="col">Later scan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Scan ID</th><td>{{.Earlier.ID}}</td><td>{{.Later.ID}}</td></tr>
+          <tr><th scope="row">Started (UTC)</th><td>{{.Earlier.Started.UTC.Format "2006-01-02 15:04:05"}}</td><td>{{.Later.Started.UTC.Format "2006-01-02 15:04:05"}}</td></tr>
+          <tr><th scope="row">Crawl depth</th><td>{{.Earlier.Settings.Depth}}</td><td>{{.Later.Settings.Depth}}</td></tr>
+          <tr><th scope="row">Request limit</th><td>{{.Earlier.Settings.MaxRequests}}</td><td>{{.Later.Settings.MaxRequests}}</td></tr>
+          <tr><th scope="row">Requests per second</th><td>{{.Earlier.Settings.RequestsPerSecond}}</td><td>{{.Later.Settings.RequestsPerSecond}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Summary</h2>
+    <ul>{{range .Summary}}<li>{{.Kind}} ({{.Count}})</li>{{end}}</ul>
+    <h2>Findings</h2>
+    {{range .Changes}}
+    <article>
+      <h3>{{.Kind}} · {{.Finding.Category}} · {{.Finding.Severity}}</h3>
+      <dl>
+        <dt>Endpoint</dt><dd>{{.Finding.URL}}</dd>
+        <dt>Observation</dt><dd>{{.Finding.Evidence}}</dd>{{with .Finding.Impact}}<dt>Impact</dt><dd>{{.}}</dd>{{end}}
+        <dt>Confidence</dt><dd>{{.Finding.Confidence}}</dd>
+        <dt>Remediation</dt><dd>{{.Finding.Remediation}}</dd>
+      </dl>
+    </article>
+    {{else}}<p>Neither scan contained findings.</p>{{end}}
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WebVuln Scanner Report</title></head>
+<body>
+<h1>WebVuln Scanner Report</h1>
+<dl>
+<dt>Scan ID</dt><dd>{{.ID}}</dd>
+<dt>Target</dt><dd>{{.Settings.Target}}</dd>
+<dt>Status</dt><dd>{{.Status}}</dd>
+<dt>Started</dt><dd>{{.Started}}</dd>
+<dt>Finished</dt><dd>{{.Finished}}</dd>
+<dt>Crawl depth</dt><dd>{{.Settings.Depth}}</dd>
+<dt>Request limit</dt><dd>{{.Settings.MaxRequests}}</dd>
+{{if .HTTPRequests}}<dt>HTTP requests</dt><dd>{{.HTTPRequests}}</dd>{{end}}
+<dt>Requests per second</dt><dd>{{.Settings.RequestsPerSecond}}</dd>
+</dl>
+{{if .Error}}<p>{{.Error}}</p>{{end}}
+<h2>Findings ({{len .Findings}})</h2>
+{{range .Findings}}
+<article><h3>{{.Category}} · {{.Severity}}</h3><dl>
+<dt>Endpoint</dt><dd>{{.URL}}</dd><dt>Confidence</dt><dd>{{.Confidence}}</dd>
+<dt>Observation</dt><dd>{{.Evidence}}</dd>{{with .Impact}}<dt>Impact</dt><dd>{{.}}</dd>{{end}}<dt>Remediation</dt><dd>{{.Remediation}}</dd>
+</dl></article>
+{{else}}<p>No configuration findings recorded.</p>{{end}}
+<h2>Endpoint inventory</h2>
+<table>
+<thead><tr>
+  <th scope="col">Kind</th><th scope="col">Method</th><th scope="col">URL</th>
+  <th scope="col">Parameters</th><th scope="col">Depth</th><th scope="col">HTTP status</th>
+  <th scope="col">HTTP version</th><th scope="col">Time to headers</th>
+  <th scope="col">Coverage</th><th scope="col">Content type</th><th scope="col">Error</th>
+</tr></thead>
+<tbody>
+{{range .Endpoints}}
+<tr>
+  <td>{{.Kind}}</td><td>{{.Method}}</td><td>{{.URL}}</td>
+  <td>{{range .Parameters}}{{.}} {{end}}</td><td>{{.Depth}}</td><td>{{if .Status}}{{.Status}}{{else}}—{{end}}</td>
+  <td>{{if .HTTPProtocol}}{{.HTTPProtocol}}{{else}}—{{end}}</td>
+  <td>{{if .HTTPProtocol}}{{printf "%.2f" .ResponseHeadersMS}} ms{{else}}—{{end}}</td>
+  <td>{{if .Coverage}}{{.Coverage}}{{else if eq .Kind "Form"}}Form only{{else}}Not recorded{{end}}</td>
+  <td>{{.ContentType}}</td><td>{{.Error}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<h2>TCP connections</h2>
+<ul>{{range .TCP}}<li>{{.Host}} port {{.Port}} · {{.Protocol}} · {{if .Connected}}Connected{{else}}Failed{{end}} · {{printf "%.2f" .LatencyMS}} ms
+{{with .TLS}}<ul><li>{{.Version}}</li><li>Subject {{.Subject}}</li><li>Issuer {{.Issuer}}</li><li>Expires {{.Expires}}</li></ul>{{end}}
+{{if .Error}}<p>{{.Error}}</p>{{end}}{{if .TLSError}}<p>{{.TLSError}}</p>{{end}}
+</li>{{else}}<li>No connections recorded.</li>{{end}}</ul>
+<h2>UDP DNS queries</h2>
+<ul>{{range .DNS}}<li>{{.Name}} {{.Type}} via {{.Resolver}} · ID {{.ID}} · {{printf "%.2f" .LatencyMS}} ms · {{.Code}}
+{{range .Addresses}} {{.}}{{end}} {{.Error}}</li>{{else}}<li>No queries recorded.</li>{{end}}</ul>
+</body></html>

@@ -1,0 +1,73 @@
+name: Verify scanner
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: go vet ./...
+      - name: Build and verify the macOS app
+        if: runner.os == 'macOS'
+        run: make desktop
+      - name: Test Windows startup and loopback demo
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'WebVuln Scanner.exe'
+          go build -trimpath -o $exe ./cmd/scanner
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed.' }
+
+          $start = [System.Diagnostics.ProcessStartInfo]::new($exe)
+          $start.UseShellExecute = $false
+          $start.RedirectStandardOutput = $true
+          $start.Environment['LOCALAPPDATA'] = Join-Path $env:RUNNER_TEMP 'webvuln-test-profile'
+          $app = [System.Diagnostics.Process]::Start($start)
+          try {
+            $banner = $app.StandardOutput.ReadLineAsync()
+            if (!$banner.Wait(15000)) {
+              throw 'Windows app did not publish a loopback URL.'
+            }
+            if ($banner.Result -match '^WebVuln Scanner dashboard at (http://127\.0\.0\.1:\d+)$') {
+              $base = $Matches[1]
+            } else {
+              throw 'Unexpected Windows startup banner.'
+            }
+            $settings = Invoke-RestMethod "$base/api/demo-settings" -TimeoutSec 5
+            $body = @{
+              target = $settings.target; resolver = $settings.resolver; ports = @()
+              depth = 2; max_requests = 20; requests_per_second = 4
+            } | ConvertTo-Json
+            Invoke-RestMethod "$base/api/scans" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 5 | Out-Null
+
+            for ($attempt = 0; $attempt -lt 25; $attempt++) {
+              $result = Invoke-RestMethod "$base/api/current" -TimeoutSec 5
+              if ($result.status -ne 'Running') { break }
+              Start-Sleep -Milliseconds 400
+            }
+            if ($result.status -ne 'Completed' -or !$result.tcp[0].connected) {
+              throw 'The TCP demo did not complete.'
+            }
+            $addresses = @($result.dns | ForEach-Object { $_.addresses })
+            if ($addresses -notcontains '127.0.0.1' -or $addresses -notcontains '::1') {
+              throw 'The UDP DNS demo did not return both addresses.'
+            }
+            Write-Output 'Windows startup, TCP connection and UDP DNS A/AAAA passed.'
+          } finally {
+            if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+            $app.Dispose()
+          }

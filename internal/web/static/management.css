@@ -1,0 +1,43 @@
+.management-tools { margin: 10px 0; }
+.management-document { color: #222; overflow-wrap: anywhere; }
+.management-document h2 { font-size: 1.2rem; margin: 1.25rem 0 .5rem; }
+.management-document h3 { font-size: 1rem; margin: 0 0 .3rem; color: #551a8b; }
+.management-document p { margin: 0 0 .6rem; }
+.management-source { font-weight: bold; }
+.management-target { color: #551a8b; }
+.management-note { color: #555; font-size: .92rem; }
+.management-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .5rem;
+}
+.management-metrics div { border: 1px solid #ddd; background: #f6f6f6; padding: .5rem .6rem; }
+.management-metrics dt { color: #555; font-size: .9rem; }
+.management-metrics dd { margin: .25rem 0 0; font-weight: bold; }
+.management-chart { margin: 1rem 0; border: 1px solid #ccc; padding: .7rem .8rem; }
+.management-chart figcaption { font-weight: bold; margin-bottom: .25rem; }
+.management-chart-row {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) minmax(2rem, auto);
+  align-items: center;
+  column-gap: .5rem;
+}
+.management-chart-row meter { width: 100%; height: 1.25rem; }
+.management-chart-row meter::-webkit-meter-optimum-value { background: #551a8b; }
+.management-chart-row meter::-moz-meter-bar { background: #551a8b; }
+.management-chart-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.management-draft { background: #f6f3f9; border: 1px solid #ddd3e7; padding: .75rem; }
+.management-draft h2 { margin-top: 0; }
+.management-observation { border-top: 1px solid #ddd; padding: .65rem 0 .1rem; }
+.management-export {
+  background: #fff;
+  color: #222;
+  font: 15px/1.45 Arial, sans-serif;
+  max-width: 52rem;
+  padding: 0 1rem;
+  margin: 1.5rem auto;
+}
+.management-export h1 { background: #eee; color: #551a8b; padding: .5rem .7rem; font: bold 1.5rem Georgia, serif; }
+@media print {
+  .management-chart, .management-observation, .management-metrics { break-inside: avoid; }
+}
